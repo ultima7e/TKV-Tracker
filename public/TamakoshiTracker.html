@@ -1588,6 +1588,7 @@ body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--b
       const dtxt = days == null ? '–' : (days < 0 ? 'Expired' : days + ' d left');
       return `<tr${days != null && days < 0 ? ' style="opacity:.6"' : ''}>
         <td style="text-align:left"><b>${r.lgNo}</b>${r.amendment ? ` <span class="muted">· Amd. ${r.amendment}</span>` : ''}</td>
+        <td style="text-align:left">${r.counterNo || '–'}</td>
         <td>${fmt(r.issueDate)}</td>
         <td>${r.amount ? r.currency + ' ' + money(r.amount, 0) : '–'}</td>
         <td>${fmt(r.validTill)}</td>
@@ -1595,11 +1596,11 @@ body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--b
         <td>${money(r.paidUSD, 2)}</td>
         <td style="text-align:left">${r.remarks || ''}</td></tr>`;
     };
-    const body = bg.groups.map((g) => `<tr class="tbl-grp"><td colspan="7" style="text-align:left">${g.name}</td></tr>${g.rows.map(row).join('')}`).join('');
-    host.innerHTML = `<div style="overflow-x:auto"><table class="tbl" style="min-width:820px"><thead><tr>
-      <th style="text-align:left">Letter of Guarantee No.</th><th>Issued</th><th>Amount</th><th>Validity</th><th>Days to Expiry</th><th>Paid (USD)</th><th style="text-align:left">Remarks</th>
+    const body = bg.groups.map((g) => `<tr class="tbl-grp"><td colspan="8" style="text-align:left">${g.name}</td></tr>${g.rows.map(row).join('')}`).join('');
+    host.innerHTML = `<div style="overflow-x:auto"><table class="tbl" style="min-width:980px"><thead><tr>
+      <th style="text-align:left">Letter of Guarantee No.</th><th style="text-align:left">Issued Against Counter Guarantee No.</th><th>Issued</th><th>Amount</th><th>Validity</th><th>Days to Expiry</th><th>Paid (USD)</th><th style="text-align:left">Remarks</th>
       </tr></thead><tbody>${body}
-      <tr style="font-weight:800"><td style="text-align:left" colspan="5">Total Paid Amount</td><td>${money(bg.totalPaidUSD, 2)}</td><td></td></tr>
+      <tr style="font-weight:800"><td style="text-align:left" colspan="6">Total Paid Amount</td><td>${money(bg.totalPaidUSD, 2)}</td><td></td></tr>
       </tbody></table></div>`;
   }
   function renderInsurance() {
