@@ -1834,13 +1834,13 @@ body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--b
       tunnels = te.areas.flatMap((a) => a.workfronts)
         .filter((w) => w.status === 'In Progress')
         .sort((a, b) => b.pct - a.pct)
-        .map((w) => ({ name: w.loc, completedM: w.excavated, lengthM: w.design, progressPct: w.pct }));
+        .map((w) => ({ name: w.loc, completedM: w.excavated, lengthM: w.design, progressPct: w.pct, uom: w.uom }));
     } else {
       tunnels = (data.tunnel && data.tunnel.tunnels) || [];
     }
     wrap.innerHTML = tunnels.map((t) => `
       <div class="pbar">
-        <div class="lab"><span>${t.name} <span class="muted">(${(t.completedM || 0).toLocaleString()} / ${(t.lengthM || 0).toLocaleString()} m)</span></span><span>${t.progressPct}%</span></div>
+        <div class="lab"><span>${t.name} <span class="muted">(${(t.completedM || 0).toLocaleString()} / ${t.lengthM ? t.lengthM.toLocaleString() : '—'} ${/3/.test(t.uom || '') ? 'm³' : 'm'})</span></span><span>${t.progressPct}%</span></div>
         <div class="track"><i data-w="${t.progressPct}"></i></div>
       </div>`).join('') || '<p class="muted">No active tunnel faces.</p>';
     requestAnimationFrame(() => {
@@ -2368,8 +2368,8 @@ body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--b
     'Access to HPT': ['Access To Horizontal Pressure Tunnel'],
     'HPT & U/S Manifold (1~4)': ['Horizontal Pressure Tunnel', 'U/S Manifold Branch-1,2,3&4'],
     'TRC Layer-1~2': ['Transforemer Cavern 1st Layer', 'Transforemer Cavern 2nd Layer'],
-    'PHC Layer-1~6': ['Powerhouse Cavern 1st Layer', 'Powerhouse Cavern 2nd Layer'],
-    'Tailrace Tunnel': ['Adit Tunnel to Tailrace Tunnel'],
+    'PHC Layer-1~6': ['Powerhouse Cavern 1st Layer', 'Powerhouse Cavern 2nd Layer', 'Powerhouse Cavern 3rd Layer', 'Powerhouse Cavern 4th Layer'],
+    'Tailrace Tunnel': ['Tailrace Tunnel (TRT)'],
   };
   const tunNorm = (s) => String(s || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^a-z0-9]/g, '');
   function overlayTunnelExc() {
@@ -3463,7 +3463,7 @@ body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:var(--b
     const bar = (p) => `<span style="display:inline-block;width:60px;height:6px;background:#eef2f7;border-radius:4px;vertical-align:middle;margin-right:8px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100, p)}%;background:linear-gradient(90deg,#2f7de1,#e23744)"></i></span>`;
     const facesRows = shown.map((w) => `<tr><td style="text-align:left">${w.loc.replace(/ Tunnel$/, '')}</td>
       <td style="white-space:nowrap;text-align:right">${bar(w.pct)}<b style="font-size:12.5px;color:var(--navy)">${w.pct}%</b></td>
-      ${has ? `<td style="text-align:right">${(w[advKey] || 0).toFixed(2)}</td>` : ''}</tr>`).join('')
+      ${has ? `<td style="text-align:right">${(w[advKey] || 0).toFixed(2)}${/3/.test(w.uom || '') ? ' m³' : ''}</td>` : ''}</tr>`).join('')
       || `<tr><td colspan="${has ? 3 : 2}" class="muted" style="text-align:center;padding:10px">No active faces.</td></tr>`;
     const moreRow = moreN > 0 ? `<div class="muted" style="font-size:11px;margin-top:8px">+ ${moreN} more active face${moreN > 1 ? 's' : ''} · see the Tunnel tab for the full list</div>` : '';
     const wkMax = Math.max(1, ...wk.map((x) => x.advance));
